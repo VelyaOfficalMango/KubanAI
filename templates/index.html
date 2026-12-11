@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title data-i18n="docTitle">Kuban AI — локальный клиент для Ollama</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%236366f1'/%3E%3Cstop offset='1' stop-color='%238b5cf6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='url(%23g)'/%3E%3Ctext x='32' y='43' font-family='Arial,sans-serif' font-size='34' font-weight='bold' fill='white' text-anchor='middle'%3EK%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+<div class="app">
+
+  <!-- ===== Боковая панель ===== -->
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="brand-logo">K</div>
+      <div class="brand-name">Kuban&nbsp;<span>AI</span></div>
+      <button class="icon-btn close-sidebar" id="btn-close-sidebar" aria-label="Закрыть">
+        <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+
+    <button class="btn-new" id="btn-new">
+      <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      <span data-i18n="newChat">Новый чат</span>
+    </button>
+
+    <label class="chat-search">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="21" y2="21"/></svg>
+      <input id="chat-search" type="search" autocomplete="off"
+             data-i18n-ph="searchPlaceholder" placeholder="Поиск по чатам">
+    </label>
+
+    <div class="chat-list" id="chat-list"></div>
+
+    <div class="sidebar-footer">
+      <div class="host-line">
+        <span class="dot" id="sidebar-dot"></span>
+        <span id="status-host">127.0.0.1:11434</span>
+      </div>
+      <div class="version">Kuban AI v2.0</div>
+    </div>
+  </aside>
+  <div class="sidebar-overlay" id="sidebar-overlay"></div>
+
+  <!-- ===== Основная область ===== -->
+  <main class="main">
+    <header class="topbar">
+      <button class="icon-btn burger" id="btn-burger" aria-label="Меню">
+        <svg viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+
+      <div class="model-wrap">
+        <svg class="model-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M9 9h.01M15 9h.01M9 14c.8.9 5.2.9 6 0"/></svg>
+        <select id="model-select" data-i18n-title="modelSelectTitle" title="Модель"></select>
+      </div>
+
+      <div class="topbar-right">
+        <div class="status-pill" id="status-pill" data-checking>
+          <span class="dot"></span><span id="status-text">…</span>
+        </div>
+        <button class="icon-btn" id="btn-lang" data-i18n-title="langTitle" title="Язык интерфейса">RU</button>
+        <button class="icon-btn" id="btn-settings" data-i18n-title="settings" title="Настройки">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <div class="view" id="view"></div>
+
+    <div class="composer-zone">
+      <div class="suggest-panel" id="suggest-panel" hidden>
+        <div class="panel-head">
+          <span id="suggest-panel-title"></span>
+          <button type="button" class="panel-close" id="suggest-panel-close" aria-label="Закрыть">
+            <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+        <div class="panel-body" id="suggest-panel-body"></div>
+      </div>
+
+      <div class="composer">
+        <button type="button" class="composer-btn" id="btn-idea" data-i18n-title="ideaTitle" title="Придумать запрос">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M18 15.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z"/></svg>
+        </button>
+        <textarea id="input" rows="1" data-i18n-ph="inputPlaceholder"
+                  placeholder="Спросите что угодно…" autocomplete="off"></textarea>
+        <button class="btn-send" id="btn-send" disabled data-i18n-title="sendTitle" aria-label="Отправить">
+          <svg class="ico-send" viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+          <svg class="ico-stop" viewBox="0 0 24 24"><rect x="6.5" y="6.5" width="11" height="11" rx="2" fill="currentColor" stroke="none"/></svg>
+        </button>
+      </div>
+      <div class="composer-hint" data-i18n="hintEnter">Enter — отправить · Shift+Enter — новая строка · Ctrl+K — новый чат</div>
+    </div>
+  </main>
+</div>
+
+<!-- ===== Модальное окно настроек ===== -->
+<div class="modal" id="settings-modal" hidden>
+  <div class="modal-card">
+    <div class="modal-head">
+      <h3 data-i18n="settings">Настройки</h3>
+      <button class="icon-btn" id="btn-close-settings" aria-label="Закрыть">
+        <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <label class="field">
+        <span class="field-top"><span data-i18n="temperature">Температура</span>
+          <span class="range-val" id="val-temp">0.8</span></span>
+        <input type="range" id="set-temp" min="0" max="1.5" step="0.05" value="0.8">
+      </label>
+      <label class="field">
+        <span class="field-top"><span>top_p</span>
+          <span class="range-val" id="val-topp">0.9</span></span>
+        <input type="range" id="set-topp" min="0" max="1" step="0.05" value="0.9">
+      </label>
+      <label class="field">
+        <span class="field-top"><span data-i18n="numCtx">Размер контекста (токены)</span></span>
+        <input type="number" id="set-ctx" min="512" max="131072" step="512" value="4096">
+      </label>
+      <label class="field">
+        <span class="field-top"><span data-i18n="systemPrompt">Системный промпт</span></span>
+        <textarea id="set-sys" rows="3" data-i18n-ph="systemPlaceholder"
+                  placeholder="Например: Ты — Кубань ИИ, дружелюбный ассистент. Отвечай кратко и по делу."></textarea>
+      </label>
+    </div>
+    <div class="modal-foot">
+      <button class="btn ghost" id="btn-reset" data-i18n="reset">Сбросить</button>
+      <button class="btn primary" id="btn-save" data-i18n="save">Сохранить</button>
+    </div>
+  </div>
+</div>
+
+<div class="toasts" id="toasts" aria-live="polite"></div>
+
+<script src="{{ url_for('static', filename='js/ascii.js') }}"></script>
+<script src="{{ url_for('static', filename='js/highlight.js') }}"></script>
+<script src="{{ url_for('static', filename='js/md.js') }}"></script>
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
